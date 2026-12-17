@@ -19,6 +19,10 @@
 
 I study Politics and International Relations at Surrey. I’m President of the AI Society, Vice President of Neurotech, and I build products I’d actually use.
 
+<p align="center">
+  <a href="#mivlet">Mivlet</a> · <a href="#ollo">ollo</a> · <a href="#memvella">Memvella</a> · <a href="#surrey-societies">Societies</a> · <a href="#this-repo">Run this site</a>
+</p>
+
 ---
 
 ## Mivlet
