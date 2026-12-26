@@ -53,9 +53,10 @@
   order?.addEventListener("click", () => {
     stopPreviews();
     oldestFirst = !oldestFirst;
-    const label = oldestFirst ? "Newest" : "Oldest";
-    order.setAttribute("aria-label", "Sort projects " + label.toLowerCase() + " first");
-    order.querySelector("span").textContent = oldestFirst ? "Oldest first" : "Newest first";
+    const label = oldestFirst ? "Oldest first" : "Newest first";
+    const next = oldestFirst ? "newest first" : "oldest first";
+    order.setAttribute("aria-label", label + ". Sort " + next);
+    order.querySelector("span").textContent = label;
     order.classList.toggle("ascending", oldestFirst);
     const sorted = oldestFirst ? [...cards].reverse() : cards;
     list.replaceChildren(...sorted);
@@ -177,7 +178,7 @@
   hoverPointer.addEventListener("change", stopPreviews);
 
   let opener = null;
-  let previousHash = "";
+  let previewId = null;
   let modalRequest = 0;
   const fitModal = () => {
     const width = video.hidden ? image.naturalWidth : video.videoWidth;
@@ -206,6 +207,7 @@
     return anchor;
   };
   const openProject = (id, trigger) => {
+    if (dialog?.open && id === previewId) return;
     stopPreviews();
     const project = projects.find((item) => item.id === id);
     if (!project?.poster || !dialog || typeof dialog.showModal !== "function") return;
@@ -241,13 +243,14 @@
     if (project.visit && project.showSource && project.source) {
       links.append(linkFor(project.source, "View source"));
     }
+    previewId = id;
     if (!dialog.open) {
-      previousHash = location.hash.startsWith("#project-")
-        ? "#work"
-        : location.hash;
       dialog.showModal();
       document.body.classList.add("has-dialog");
-      history.pushState(null, "", `#project-${project.id}`);
+    }
+    // A shared link or a history traversal already has the correct address.
+    if (trigger && location.hash !== `#project-${id}`) {
+      history.pushState({ projectPreview: id }, "", `#project-${id}`);
     }
     dialog.querySelector(".dialog-close").focus();
     if (project.video && !reducedMotion.matches) {
@@ -294,16 +297,17 @@
       dialog.close();
   });
   dialog?.addEventListener("close", () => {
+    if (dialog.open) return;
     modalRequest++;
     video.pause();
     video.removeAttribute("src");
     video.load();
     document.body.classList.remove("has-dialog");
-    history.replaceState(
-      null,
-      "",
-      `${location.pathname}${location.search}${previousHash}`,
-    );
+    if (location.hash === `#project-${previewId}`) {
+      if (history.state?.projectPreview === previewId) history.back();
+      else history.replaceState(null, "", `${location.pathname}${location.search}#work`);
+    }
+    previewId = null;
     opener?.focus();
   });
   video?.addEventListener("error", () => {
@@ -311,8 +315,8 @@
     showModalPoster();
   });
   const openFromHash = () => {
-    if (location.hash.startsWith("#project-"))
-      openProject(location.hash.slice(9));
+    const id = location.hash.startsWith("#project-") && location.hash.slice(9);
+    if (id && projects.some(project => project.id === id && project.poster)) openProject(id);
     else if (dialog?.open) dialog.close();
   };
   openFromHash();

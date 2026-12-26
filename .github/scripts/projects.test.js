@@ -8,7 +8,7 @@ const root = path.join(__dirname, '../..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const projects = JSON.parse(html.match(/id="project-data"[^>]*>([\s\S]*?)<\/script>/)[1]);
 
-function setup() {
+function setup(hash = '') {
   let document;
   function element(dataset = {}) {
     const listeners = new Map(), attributes = new Map(), classes = new Set();
@@ -62,7 +62,25 @@ function setup() {
   });
   ids.set('project-dialog', dialog);
   ids.set('project-data', { textContent: JSON.stringify(projects) });
-  const location = { hash: '', pathname: '/', search: '' };
+  const location = { hash, pathname: '/', search: '' };
+  const navigation = new Map();
+  const previous = [];
+  const history = {
+    state: null,
+    pushState(state, _, url) {
+      previous.push(location.hash);
+      this.state = state;
+      location.hash = url;
+    },
+    replaceState(state, _, url) {
+      this.state = state;
+      location.hash = url.slice(url.indexOf('#'));
+    },
+    back() {
+      location.hash = previous.pop();
+      this.state = null;
+    },
+  };
   document = {
     hidden: false, activeElement: null, body: element(), documentElement: element(),
     addEventListener() {}, createElement: () => element(),
@@ -75,16 +93,37 @@ function setup() {
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'main.js'), 'utf8'), {
     document, location, AbortSignal,
-    history: { pushState(_state, _unused, url) { location.hash = url; }, replaceState() {} },
+    history,
     window: {
-      addEventListener() {},
+      addEventListener(type, listener) { navigation.set(type, listener); },
       matchMedia: query => ({ matches: query.includes('pointer: fine'), addEventListener() {} }),
     },
     fetch: async () => ({ ok: false }),
   });
   const click = trigger => trigger.fire('click', { preventDefault() {} });
-  return { document, cards, filters, filterButtons, dialog, ids, click };
+  return { document, cards, filters, filterButtons, dialog, ids, click, navigation, previous, location };
 }
+
+test('deep links and Forward open a preview without writing new history', async () => {
+  const app = setup('#project-mivlet');
+  assert.equal(app.dialog.open, true);
+  assert.deepEqual(app.previous, []);
+  await app.dialog.close();
+  assert.equal(app.location.hash, '#work');
+  await app.click(app.cards.find(c => c.id === 'ollo').cover);
+  assert.deepEqual(app.previous, ['#work']);
+  await app.dialog.close();
+  assert.equal(app.location.hash, '#work');
+  app.location.hash = '#project-ollo';
+  app.navigation.get('popstate')();
+  app.navigation.get('hashchange')();
+  assert.equal(app.dialog.open, true);
+  assert.deepEqual(app.previous, []);
+  app.location.hash = '#contact';
+  app.navigation.get('hashchange')();
+  assert.equal(app.dialog.open, false);
+  assert.equal(app.location.hash, '#contact');
+});
 
 test('all media previews show their correct links and restore focus', async () => {
   const app = setup();
