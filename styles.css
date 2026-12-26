@@ -84,13 +84,10 @@ kbd { border: 1px solid #e8e8e8; font: .75rem/1.125rem ui-monospace, monospace; 
 .mark.art img { width: 100%; height: 100%; object-fit: cover; }
 .mark.brand { background: white; }
 .mark.brand img { width: 80%; height: 80%; object-fit: contain; }
-.mark.glyph { color: #555; }
-.mark.glyph svg { width: 1.45rem; height: 1.45rem; stroke-width: 1.6; }
-[data-category="societies"] .glyph { color: #204a7c; background: #eef5fb; }
-[data-category="studies"] .glyph { color: #7741a0; background: #f7f1fc; }
-[data-category="games"] .glyph { color: #136c6f; background: #e8f7f4; }
-#after-hours .glyph { color: #f9cb64; background: #242136; }
-#hitch .glyph { color: white; background: #191919; }
+:is(#sovereign, #joshvpn, #bughunter, #vault, [id="3danatomy"], #mivlet, #tokenmaxxer, #mote, #pianoforte, #ollo) .brand img { width: 100%; height: 100%; }
+#ventura .brand { background: #181713; }
+#ventura .brand img { filter: brightness(1.6) drop-shadow(0 0 1px #fca625); }
+#founder-os .brand img { transform: scale(2.48) translateY(10.5%); }
 :is(#surrey-ai, #surrey-business, #surrey-neurotech) .brand img { border-radius: 50%; }
 .primary { min-width: 0; }
 .primary::after { position: absolute; content: ""; inset: 0; }

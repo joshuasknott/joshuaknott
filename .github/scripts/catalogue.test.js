@@ -40,6 +40,14 @@ test("the static list matches project data and works without scripts", () => {
   }
 });
 
+test("each project has a distinct local logo in the static list", () => {
+  const images = [...page.matchAll(/<span class="mark (?:brand|art)"><img src="(assets\/(?:brand|studies)\/[^"]+)" alt=""/g)];
+  assert.equal(images.length, projects.length);
+  const paths = images.map(match => match[1]);
+  assert.equal(new Set(paths).size, projects.length);
+  for (const src of paths) assert.ok(fs.statSync(path.join(root, src)).size > 0, src);
+});
+
 test("seven public games and studies retain their original dates and destinations", () => {
   const sites = {
     "riftbrawl": "2026-12-21",
