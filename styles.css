@@ -91,7 +91,7 @@ kbd { border: 1px solid #e8e8e8; font: .75rem/1.125rem ui-monospace, monospace; 
 [data-category="games"] .glyph { color: #136c6f; background: #e8f7f4; }
 #after-hours .glyph { color: #f9cb64; background: #242136; }
 #hitch .glyph { color: white; background: #191919; }
-#surrey-ai .brand, #ai-applications .brand, #society-identity .brand { background: #10111a; }
+:is(#surrey-ai, #surrey-business, #surrey-neurotech) .brand img { border-radius: 50%; }
 .primary { min-width: 0; }
 .primary::after { position: absolute; content: ""; inset: 0; }
 .primary:focus-visible { outline: none; }
