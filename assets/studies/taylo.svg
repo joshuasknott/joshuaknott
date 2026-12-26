@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="paper" x2=".8" y2="1"><stop stop-color="#ffc9ba"/><stop offset="1" stop-color="#ff7281"/></linearGradient>
+    <g id="bar">
+      <path fill="#4e2428" d="M-15 -35H15V8H-15Z"/>
+      <path fill="#8d4937" d="M-13 -33H-1V-20H-13ZM1 -33H13V-20H1ZM-13 -18H-1V-5H-13ZM1 -18H13V-5H1Z"/>
+      <path fill="#ce8458" d="M-13 -33H-1L-5 -30H-10L-13 -23ZM1 -33H13L10 -30H4L1 -23ZM-13 -18H-1L-4 -15H-10L-13 -8ZM1 -18H13L10 -15H4L1 -8Z"/>
+      <path fill="#fff8db" d="M-17 -7L-10 -12 -4 -6 3 -10 9 -6 17 -12V32H-17Z"/>
+      <path d="M-17 -4L17 1V39H-17Z"/>
+      <path fill="#fff8db" d="M0 5L7 16 0 27 -7 16Z"/>
+      <path stroke="#41182c" stroke-width="3" opacity=".25" d="M-17 34H17"/>
+    </g>
+  </defs>
+  <path fill="url(#paper)" d="M0 0H100V100H0Z"/>
+  <ellipse fill="#b53061" opacity=".56" cx="50" cy="86" rx="42" ry="7"/>
+  <use href="#bar" transform="translate(27 54) rotate(-17)" fill="#6745a1"/>
+  <use href="#bar" transform="translate(73 54) rotate(17)" fill="#009685"/>
+  <use href="#bar" transform="translate(50 43)" fill="#e52e48"/>
+</svg>

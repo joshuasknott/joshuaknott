@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <radialGradient id="light" cx=".47" cy=".12" r=".82"><stop stop-color="#ffbf68"/><stop offset=".45" stop-color="#9e3658"/><stop offset="1" stop-color="#2e1745"/></radialGradient>
+  </defs>
+  <path fill="url(#light)" d="M0 0H100V100H0Z"/>
+  <path fill="#201432" d="M7 10H25V35H7ZM77 8H96V36H77Z"/>
+  <path fill="#6665a6" d="M10 13H22V31H10ZM80 11H93V33H80Z"/>
+  <path fill="#2c163c" d="M48 0H52V7Q64 10 65 18H35Q36 10 48 7Z"/>
+  <path fill="#fff4aa" d="M43 18H57Q55 29 46 24Z"/>
+  <path fill="#fa8257" d="M0 56Q2 49 10 51V45Q10 39 16 39H84Q90 39 90 45V51Q98 49 100 56V75H0Z"/>
+  <path fill="#94244e" d="M0 57Q10 51 16 61H84Q90 51 100 57V75H0Z"/>
+  <ellipse cx="50" cy="92" rx="58" ry="24" fill="#481e47"/>
+  <g transform="rotate(-16 43 70)">
+    <rect x="19" y="31" width="42" height="59" rx="5" fill="#ede1c1" stroke="#521f46" stroke-width="3"/>
+    <path fill="#29213a" d="M39 44Q14 67 37 67L34 74H44L41 67Q64 67 39 44Z"/>
+  </g>
+  <g transform="rotate(13 59 69)">
+    <rect x="40" y="36" width="43" height="58" rx="5" fill="#fff5d8" stroke="#521f46" stroke-width="3"/>
+    <path fill="#ee2645" d="M61 80C29 51 56 46 61 57C68 46 94 51 61 80ZM47 43L51 48 47 53 43 48ZM76 77L80 82 76 87 72 82Z"/>
+  </g>
+</svg>

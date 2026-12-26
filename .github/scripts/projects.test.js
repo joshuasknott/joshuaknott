@@ -48,9 +48,8 @@ function setup() {
     });
     return card;
   });
-  const groups = ['products', 'websites', 'experiments'].map(projectGroup => element({ projectGroup }));
   const filters = element();
-  const filterButtons = ['all', 'products', 'websites', 'experiments'].map(filter => element({ filter }));
+  const filterButtons = ['all', 'software', 'games', 'studies', 'societies'].map(filter => element({ filter }));
   filters.querySelectorAll = () => filterButtons;
   const ids = new Map(['filter-status', 'dialog-image', 'dialog-links', 'walkthrough']
     .map(id => [id, element()]));
@@ -70,7 +69,7 @@ function setup() {
     getElementById: id => ids.get(id),
     querySelector: selector => selector === '.project-filters' ? filters : null,
     querySelectorAll: selector => ({
-      '.project-card': cards, '.project-grid': groups,
+      '.project-card': cards,
       '[data-project]': cards.flatMap(card => [card.cover, card.title]),
     }[selector] || []),
   };
@@ -84,12 +83,12 @@ function setup() {
     fetch: async () => ({ ok: false }),
   });
   const click = trigger => trigger.fire('click', { preventDefault() {} });
-  return { document, cards, groups, filters, filterButtons, dialog, ids, click };
+  return { document, cards, filters, filterButtons, dialog, ids, click };
 }
 
-test('every project cover and title opens the modal, including website projects', async () => {
+test('all media previews show their correct links and restore focus', async () => {
   const app = setup();
-  for (const card of app.cards) {
+  for (const card of app.cards.filter(item => projects.find(p => p.id === item.id).poster)) {
     for (const trigger of [card.cover, card.title]) {
       await app.click(trigger);
       assert.equal(app.dialog.open, true, card.id);
@@ -138,23 +137,22 @@ test('hover previews remain inline and stop when the project opens', async () =>
   const app = setup();
   const card = app.cards.find(card => card.id === 'mivlet');
   const preview = card.cover.children[0];
-  await card.fire('pointerenter', { pointerType: 'mouse' });
+  await card.cover.fire('pointerenter', { pointerType: 'mouse' });
   assert.equal(preview.paused, false);
   assert.equal(card.classList.contains('is-playing'), true);
-  await card.fire('pointerleave');
+  await card.cover.fire('pointerleave');
   assert.equal(preview.paused, true);
-  await card.fire('pointerenter', { pointerType: 'mouse' });
+  await card.cover.fire('pointerenter', { pointerType: 'mouse' });
   await app.click(card.cover);
   assert.equal(preview.paused, true);
   assert.equal(app.dialog.open, true);
 });
 
-test('category filters hide empty groups as well as nonmatching cards', async () => {
+test('category filters keep the matching projects in the shared timeline', async () => {
   const app = setup();
   for (const button of app.filterButtons) {
     await app.filters.fire('click', { target: { closest: () => button } });
-    assert.deepEqual(app.groups.filter(group => !group.hidden).map(group => group.dataset.projectGroup),
-      button.dataset.filter === 'all' ? ['products', 'websites', 'experiments'] : [button.dataset.filter]);
+    assert.ok(app.cards.some(card => !card.hidden));
     for (const card of app.cards) {
       assert.equal(card.hidden, button.dataset.filter !== 'all' && card.dataset.category !== button.dataset.filter);
     }
