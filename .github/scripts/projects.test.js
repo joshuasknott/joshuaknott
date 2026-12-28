@@ -8,7 +8,7 @@ const root = path.join(__dirname, '../..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const projects = JSON.parse(html.match(/id="project-data"[^>]*>([\s\S]*?)<\/script>/)[1]);
 
-function setup() {
+function setup(hash = '') {
   let document;
   function element(dataset = {}) {
     const listeners = new Map(), attributes = new Map(), classes = new Set();
@@ -48,9 +48,8 @@ function setup() {
     });
     return card;
   });
-  const groups = ['products', 'websites', 'experiments'].map(projectGroup => element({ projectGroup }));
   const filters = element();
-  const filterButtons = ['all', 'products', 'websites', 'experiments'].map(filter => element({ filter }));
+  const filterButtons = ['all', 'software', 'games', 'studies', 'societies'].map(filter => element({ filter }));
   filters.querySelectorAll = () => filterButtons;
   const ids = new Map(['filter-status', 'dialog-image', 'dialog-links', 'walkthrough']
     .map(id => [id, element()]));
@@ -63,33 +62,72 @@ function setup() {
   });
   ids.set('project-dialog', dialog);
   ids.set('project-data', { textContent: JSON.stringify(projects) });
-  const location = { hash: '', pathname: '/', search: '' };
+  const location = { hash, pathname: '/', search: '' };
+  const navigation = new Map();
+  const previous = [];
+  const history = {
+    state: null,
+    pushState(state, _, url) {
+      previous.push(location.hash);
+      this.state = state;
+      location.hash = url;
+    },
+    replaceState(state, _, url) {
+      this.state = state;
+      location.hash = url.slice(url.indexOf('#'));
+    },
+    back() {
+      location.hash = previous.pop();
+      this.state = null;
+    },
+  };
   document = {
     hidden: false, activeElement: null, body: element(), documentElement: element(),
     addEventListener() {}, createElement: () => element(),
     getElementById: id => ids.get(id),
     querySelector: selector => selector === '.project-filters' ? filters : null,
     querySelectorAll: selector => ({
-      '.project-card': cards, '.project-grid': groups,
+      '.project-card': cards,
       '[data-project]': cards.flatMap(card => [card.cover, card.title]),
     }[selector] || []),
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'main.js'), 'utf8'), {
     document, location, AbortSignal,
-    history: { pushState(_state, _unused, url) { location.hash = url; }, replaceState() {} },
+    history,
     window: {
-      addEventListener() {},
+      addEventListener(type, listener) { navigation.set(type, listener); },
       matchMedia: query => ({ matches: query.includes('pointer: fine'), addEventListener() {} }),
     },
     fetch: async () => ({ ok: false }),
   });
   const click = trigger => trigger.fire('click', { preventDefault() {} });
-  return { document, cards, groups, filters, filterButtons, dialog, ids, click };
+  return { document, cards, filters, filterButtons, dialog, ids, click, navigation, previous, location };
 }
 
-test('every project cover and title opens the modal, including website projects', async () => {
+test('deep links and Forward open a preview without writing new history', async () => {
+  const app = setup('#project-mivlet');
+  assert.equal(app.dialog.open, true);
+  assert.deepEqual(app.previous, []);
+  await app.dialog.close();
+  assert.equal(app.location.hash, '#work');
+  await app.click(app.cards.find(c => c.id === 'ollo').cover);
+  assert.deepEqual(app.previous, ['#work']);
+  await app.dialog.close();
+  assert.equal(app.location.hash, '#work');
+  app.location.hash = '#project-ollo';
+  app.navigation.get('popstate')();
+  app.navigation.get('hashchange')();
+  assert.equal(app.dialog.open, true);
+  assert.deepEqual(app.previous, []);
+  app.location.hash = '#contact';
+  app.navigation.get('hashchange')();
+  assert.equal(app.dialog.open, false);
+  assert.equal(app.location.hash, '#contact');
+});
+
+test('all media previews show their correct links and restore focus', async () => {
   const app = setup();
-  for (const card of app.cards) {
+  for (const card of app.cards.filter(item => projects.find(p => p.id === item.id).poster)) {
     for (const trigger of [card.cover, card.title]) {
       await app.click(trigger);
       assert.equal(app.dialog.open, true, card.id);
@@ -138,23 +176,22 @@ test('hover previews remain inline and stop when the project opens', async () =>
   const app = setup();
   const card = app.cards.find(card => card.id === 'mivlet');
   const preview = card.cover.children[0];
-  await card.fire('pointerenter', { pointerType: 'mouse' });
+  await card.cover.fire('pointerenter', { pointerType: 'mouse' });
   assert.equal(preview.paused, false);
   assert.equal(card.classList.contains('is-playing'), true);
-  await card.fire('pointerleave');
+  await card.cover.fire('pointerleave');
   assert.equal(preview.paused, true);
-  await card.fire('pointerenter', { pointerType: 'mouse' });
+  await card.cover.fire('pointerenter', { pointerType: 'mouse' });
   await app.click(card.cover);
   assert.equal(preview.paused, true);
   assert.equal(app.dialog.open, true);
 });
 
-test('category filters hide empty groups as well as nonmatching cards', async () => {
+test('category filters keep the matching projects in the shared timeline', async () => {
   const app = setup();
   for (const button of app.filterButtons) {
     await app.filters.fire('click', { target: { closest: () => button } });
-    assert.deepEqual(app.groups.filter(group => !group.hidden).map(group => group.dataset.projectGroup),
-      button.dataset.filter === 'all' ? ['products', 'websites', 'experiments'] : [button.dataset.filter]);
+    assert.ok(app.cards.some(card => !card.hidden));
     for (const card of app.cards) {
       assert.equal(card.hidden, button.dataset.filter !== 'all' && card.dataset.category !== button.dataset.filter);
     }

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2=".65" y2="1"><stop stop-color="#079dba"/><stop offset=".58" stop-color="#064d91"/><stop offset="1" stop-color="#041748"/></linearGradient>
+    <linearGradient id="back" x2="1" y2=".15"><stop stop-color="#479eb3"/><stop offset=".55" stop-color="#163d64"/><stop offset="1" stop-color="#092443"/></linearGradient>
+  </defs>
+  <path fill="url(#sea)" d="M0 0H100V100H0Z"/>
+  <path fill="#61e6f5" opacity=".23" d="M6 0L0 36V58L20 0ZM27 0L8 67 35 0ZM41 0L24 43 64 0Z"/>
+  <g transform="translate(50 50) rotate(42) scale(.94) translate(-50 -50)">
+    <path fill="url(#back)" stroke="#7ce3ed" stroke-width="2" stroke-linejoin="round" d="M30 11Q31 5 50 5Q69 5 70 11Q73 22 66 36Q85 49 87 64Q79 59 61 54L55 67Q60 71 61 76L53 73 52 85Q55 92 69 99Q54 98 49 93Q43 98 29 99Q43 91 46 85L45 73 37 76Q38 71 43 67L36 54Q22 58 11 64Q12 49 32 36Q26 21 30 11Z"/>
+    <path fill="#79cada" opacity=".38" d="M46 16Q56 38 49 79L45 59Z"/>
+    <g fill="none" stroke="#bdf7ea" stroke-width="3.5" stroke-linecap="round" stroke-dasharray=".1 7.2">
+      <path d="M35 14Q33 34 43 55M42 11L42 38 47 66M50 10L52 68M58 11L57 40 54 55M65 14Q65 32 57 51M30 42L15 56M67 42L82 54"/>
+    </g>
+    <path fill="none" stroke="#c7fdfa" stroke-width="2" d="M32 10Q50 4 68 10"/>
+  </g>
+  <path fill="#74dbe7" opacity=".7" d="M11 30L22 26 18 31 19 35ZM2 40L13 36 9 41 10 45ZM75 81L86 77 82 82 83 86ZM85 88L96 84 92 89 93 93Z"/>
+</svg>

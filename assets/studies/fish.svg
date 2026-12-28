@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="water" x2=".25" y2="1"><stop stop-color="#40e7ec"/><stop offset=".5" stop-color="#007cb3"/><stop offset="1" stop-color="#102166"/></linearGradient>
+    <linearGradient id="scales" x2=".3" y2="1"><stop stop-color="#ffda43"/><stop offset=".56" stop-color="#ff7f00"/><stop offset="1" stop-color="#fb4219"/></linearGradient>
+  </defs>
+  <path fill="url(#water)" d="M0 0H100V100H0Z"/>
+  <path fill="#d8ffff" opacity=".22" d="M20 0L0 64V89L39 0ZM48 0L31 59 58 0ZM65 0L54 40 78 0Z"/>
+  <path fill="#491665" d="M0 78Q14 67 25 88Q38 72 61 94Q82 71 100 77V100H0Z"/>
+  <path fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" stroke="#ff6877" d="M11 97V71M12 85L23 78V72M11 79L3 74V67M87 99V78M86 92L76 85V82M87 87L96 80V74"/>
+  <path fill="#f8b335" d="M0 88Q10 86 21 100H0ZM48 100Q54 89 68 94Q77 87 79 100Z"/>
+  <g transform="rotate(9 50 50)" stroke="#331e3a" stroke-width="3.7" stroke-linejoin="round">
+    <path fill="#ed5318" d="M27 40Q32 20 52 24L68 39ZM49 62Q46 83 30 64Z"/>
+    <path fill="url(#scales)" d="M29 47C6 24 3 35 9 48C1 71 13 63 29 55Q50 82 86 59L92 51Q82 31 54 30Q36 30 29 47Z"/>
+    <path fill="#fffbe0" d="M59 30Q51 50 64 68L76 64Q63 49 72 34ZM34 40Q30 52 38 63L48 68Q38 48 47 31Z"/>
+    <path fill="#ff8011" d="M57 51L43 47Q42 60 54 59"/>
+    <circle fill="white" cx="78" cy="47" r="5"/>
+  </g>
+  <g fill="none" stroke="#cbfff7" stroke-width="2.5"><circle cx="88" cy="32" r="4.5"/><circle cx="79" cy="16" r="6.5"/><circle cx="61" cy="12" r="2.5"/></g>
+</svg>

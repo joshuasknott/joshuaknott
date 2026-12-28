@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="tiles" x2="0" y2="1"><stop stop-color="#693545"/><stop offset="1" stop-color="#c86342"/></linearGradient>
+    <linearGradient id="cheese" x2=".1" y2="1"><stop stop-color="#ffcf27"/><stop offset="1" stop-color="#ff8b00"/></linearGradient>
+  </defs>
+  <path fill="url(#tiles)" d="M0 0H100V100H0Z"/>
+  <path fill="#ffc498" opacity=".32" d="M0 16V13H18V0H21V13H55V0H58V13H92V0H95V13H100V16H78V35H100V38H0V35H2V16ZM5 16V35H39V16ZM42 16V35H75V16Z" fill-rule="evenodd"/>
+  <path fill="#f89969" d="M0 39H100V100H0Z"/>
+  <path fill="#cb4f3d" d="M0 46H100V52H0ZM0 87H100V93H0ZM11 39H19V100H11ZM81 39H89V100H81Z"/>
+  <path fill="#793829" d="M3 64Q3 50 50 50Q97 50 97 64V73Q97 89 50 89Q3 89 3 73Z"/>
+  <ellipse cx="50" cy="63" rx="47" ry="19" fill="#edaa58"/>
+  <ellipse cx="47" cy="65" rx="34" ry="10" fill="#bd6123"/>
+  <path fill="url(#cheese)" d="M16 47L77 30 86 44V62L16 72Z"/>
+  <path fill="#fff382" d="M16 47L56 19Q80 23 86 44Z"/>
+  <path fill="#f6aa0f" d="M56 27C63 24 72 29 66 32S46 31 56 27ZM41 38C41 34 52 35 52 38S41 42 41 38Z"/>
+  <path fill="#c9640a" d="M32 57A5 5 0 1 1 22 57A5 5 0 1 1 32 57ZM46 63A4 4 0 1 1 38 63A4 4 0 1 1 46 63ZM65 55A7 7 0 1 1 51 55A7 7 0 1 1 65 55ZM80 50A4 4 0 1 1 72 50A4 4 0 1 1 80 50Z"/>
+  <path fill="#fff9c3" d="M23 16L26 25 34 27 26 29 23 37 21 29 12 27 21 25ZM80 6L82 14 90 16 82 18 80 26 78 18 70 16 78 14Z"/>
+</svg>

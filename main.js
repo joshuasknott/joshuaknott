@@ -1,50 +1,89 @@
 (() => {
   "use strict";
-  const filters = document.querySelector(".project-filters");
+  const projects = JSON.parse(document.getElementById("project-data")?.textContent || "[]");
   const cards = [...document.querySelectorAll(".project-card")];
+  const filters = document.querySelector(".project-filters");
   const filterStatus = document.getElementById("filter-status");
-  const grids = [...document.querySelectorAll(".project-grid")];
+  const search = document.getElementById("search");
+  const total = document.getElementById("total");
+  const empty = document.getElementById("empty");
+  const order = document.getElementById("order");
+  const list = document.getElementById("projects");
+  let selected = "all";
+  let oldestFirst = false;
   let stopPreviews = () => {};
-  const setFilter = (category) => {
+  const normalise = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const searchable = new Map(projects.map(p => [
+    p.id, normalise([p.name, p.description, p.kind, p.category, p.date, p.detail].join(" ")),
+  ]));
+  function setFilter(category) {
+    selected = category;
     stopPreviews();
     let count = 0;
-    cards.forEach((card) => {
-      card.hidden = category !== "all" && card.dataset.category !== category;
+    const words = normalise(search?.value || "").trim().split(/\s+/);
+    for (const card of cards) {
+      card.hidden = (category !== "all" && card.dataset.category !== category)
+        || !words.every(word => searchable.get(card.id)?.includes(word));
       if (!card.hidden) count++;
-    });
-    filters
-      ?.querySelectorAll("button")
-      .forEach((button) =>
-        button.setAttribute(
-          "aria-pressed",
-          String(button.dataset.filter === category),
-        ),
-      );
-    grids.forEach((grid) => {
-      grid.hidden = category !== "all" && grid.dataset.projectGroup !== category;
-      grid.classList.toggle("is-filtered", category !== "all");
-    });
-    if (filterStatus)
-      filterStatus.textContent = `${count} project${count === 1 ? "" : "s"} shown`;
-  };
+    }
+    filters?.querySelectorAll("button").forEach(button =>
+      button.setAttribute("aria-pressed", String(button.dataset.filter === category)));
+    if (total) total.textContent = count;
+    if (empty) empty.hidden = count !== 0;
+    if (filterStatus) filterStatus.textContent = count + (count === 1 ? " project shown" : " projects shown");
+  }
+  function resetFilters() {
+    if (search) search.value = "";
+    setFilter("all");
+  }
   if (filters) {
     filters.hidden = false;
     filters.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-filter]");
-      if (button) setFilter(button.dataset.filter);
+      const filter = event.target.closest("[data-filter]");
+      if (filter) setFilter(filter.dataset.filter);
     });
   }
-  // Direct section links reveal the requested project even after filtering.
-  document.querySelectorAll('a[href^="#"]').forEach((link) => {
-    if (!link.hasAttribute("data-project"))
-      link.addEventListener("click", () => {
-        if (cards.some((card) => `#${card.id}` === link.hash)) setFilter("all");
-      });
+  const actions = document.getElementById("actions");
+  if (actions) actions.hidden = false;
+  search?.addEventListener("input", () => setFilter(selected));
+  document.getElementById("reset")?.addEventListener("click", () => {
+    resetFilters();
+    search?.focus();
   });
+  order?.addEventListener("click", () => {
+    stopPreviews();
+    oldestFirst = !oldestFirst;
+    const label = oldestFirst ? "Oldest first" : "Newest first";
+    const next = oldestFirst ? "newest first" : "oldest first";
+    order.setAttribute("aria-label", label + ". Sort " + next);
+    order.querySelector("span").textContent = label;
+    order.classList.toggle("ascending", oldestFirst);
+    const sorted = oldestFirst ? [...cards].reverse() : cards;
+    list.replaceChildren(...sorted);
+    filterStatus.textContent = "Showing " + (oldestFirst ? "oldest" : "newest") + " projects first";
+  });
+  document.addEventListener("keydown", (event) => {
+    if (dialog?.open || cvDialog?.open || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "/" && search && event.target !== search && !event.target.isContentEditable) {
+      event.preventDefault();
+      search.focus();
+    }
+    if (event.key === "Escape" && event.target === search && search.value) {
+      event.preventDefault();
+      search.value = "";
+      setFilter(selected);
+    }
+  });
+  function revealNote() {
+    const card = cards.find(item => "#" + item.id === location.hash);
+    if (!card) return;
+    if (card.hidden) resetFilters();
+    const details = card.querySelector("details");
+    if (details) details.open = true;
+  }
+  window.addEventListener("hashchange", revealNote);
+  revealNote();
 
-  const projects = JSON.parse(
-    document.getElementById("project-data")?.textContent || "[]",
-  );
   const dialog = document.getElementById("project-dialog");
   const cvDialog = document.getElementById("cv-dialog");
   const video = document.getElementById("walkthrough");
@@ -93,7 +132,7 @@
     const card = cards.find((item) => item.id === project.id);
     const cover = card?.querySelector(".project-card__visual");
     if (!cover) return;
-    // Keep the project link: hover previews it, while activation opens details.
+    // Only the preview control may load a film. Scrolling across a row is free.
     const media = document.createElement("video");
     media.className = "project-card__preview";
     media.muted = true;
@@ -108,10 +147,10 @@
       card, cover, media, project, request: 0,
     };
     previewStates.push(state);
-    card.addEventListener("pointerenter", (event) => {
+    cover.addEventListener("pointerenter", (event) => {
       if (event.pointerType === "mouse") startPreview(state);
     });
-    card.addEventListener("pointerleave", () => {
+    cover.addEventListener("pointerleave", () => {
       if (document.activeElement !== cover) stopPreview(state);
     });
     cover.addEventListener("focus", () => startPreview(state));
@@ -139,7 +178,7 @@
   hoverPointer.addEventListener("change", stopPreviews);
 
   let opener = null;
-  let previousHash = "";
+  let previewId = null;
   let modalRequest = 0;
   const fitModal = () => {
     const width = video.hidden ? image.naturalWidth : video.videoWidth;
@@ -168,12 +207,13 @@
     return anchor;
   };
   const openProject = (id, trigger) => {
+    if (dialog?.open && id === previewId) return;
     stopPreviews();
     const project = projects.find((item) => item.id === id);
-    if (!project || !dialog || typeof dialog.showModal !== "function") return;
+    if (!project?.poster || !dialog || typeof dialog.showModal !== "function") return;
     const request = ++modalRequest;
     const card = cards.find((item) => item.id === id);
-    if (card?.hidden) setFilter("all");
+    if (card?.hidden) resetFilters();
     opener =
       trigger ||
       document.querySelector(`[data-project="${id}"]`) ||
@@ -182,8 +222,10 @@
     const poster = card?.querySelector(".project-card__image");
     dialog.style.setProperty("--media-ratio", poster?.naturalWidth && poster.naturalHeight
       ? poster.naturalWidth / poster.naturalHeight : 1.6);
+    const heading = document.getElementById("preview-title");
+    if (heading) heading.textContent = project.name;
     image.src = project.poster;
-    image.alt = project.alt || `${project.name} running locally`;
+    image.alt = project.alt || project.name;
     image.hidden = Boolean(project.video);
     video.hidden = !project.video;
     video.pause();
@@ -201,16 +243,17 @@
     if (project.visit && project.showSource && project.source) {
       links.append(linkFor(project.source, "View source"));
     }
+    previewId = id;
     if (!dialog.open) {
-      previousHash = location.hash.startsWith("#project-")
-        ? "#work"
-        : location.hash;
       dialog.showModal();
       document.body.classList.add("has-dialog");
-      history.pushState(null, "", `#project-${project.id}`);
+    }
+    // A shared link or a history traversal already has the correct address.
+    if (trigger && location.hash !== `#project-${id}`) {
+      history.pushState({ projectPreview: id }, "", `#project-${id}`);
     }
     dialog.querySelector(".dialog-close").focus();
-    if (project.video) {
+    if (project.video && !reducedMotion.matches) {
       video.play().catch(() => {
         if (request === modalRequest && dialog.open) showModalPoster();
       });
@@ -218,7 +261,7 @@
   };
   document.querySelectorAll("[data-project]").forEach((trigger) =>
     trigger.addEventListener("click", (event) => {
-      if (!dialog || typeof dialog.showModal !== "function") return;
+      if (!dialog || typeof dialog.showModal !== "function" || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       openProject(trigger.dataset.project, trigger);
     }),
@@ -228,6 +271,7 @@
     .addEventListener("click", () => dialog.close());
   dialog?.addEventListener("keydown", (event) => {
     if (event.key !== "Tab" || !dialog.open) return;
+    if (!video.hidden) return; // The native dialog includes the browser’s video controls.
     const stops = [
       ...dialog.querySelectorAll("button, a[href]"),
     ].filter((element) => !element.disabled && element.getClientRects().length);
@@ -253,16 +297,17 @@
       dialog.close();
   });
   dialog?.addEventListener("close", () => {
+    if (dialog.open) return;
     modalRequest++;
     video.pause();
     video.removeAttribute("src");
     video.load();
     document.body.classList.remove("has-dialog");
-    history.replaceState(
-      null,
-      "",
-      `${location.pathname}${location.search}${previousHash}`,
-    );
+    if (location.hash === `#project-${previewId}`) {
+      if (history.state?.projectPreview === previewId) history.back();
+      else history.replaceState(null, "", `${location.pathname}${location.search}#work`);
+    }
+    previewId = null;
     opener?.focus();
   });
   video?.addEventListener("error", () => {
@@ -270,8 +315,8 @@
     showModalPoster();
   });
   const openFromHash = () => {
-    if (location.hash.startsWith("#project-"))
-      openProject(location.hash.slice(9));
+    const id = location.hash.startsWith("#project-") && location.hash.slice(9);
+    if (id && projects.some(project => project.id === id && project.poster)) openProject(id);
     else if (dialog?.open) dialog.close();
   };
   openFromHash();

@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/og-portfolio-20261006.png" width="720" alt="Joshua Knott’s current portfolio with flowing violet artwork" />
+  <img src="assets/project-index.png" width="720" alt="Joshua Knott’s dated project index" />
 </p>
 
 I study Politics and International Relations at Surrey. I’m President of the AI Society, Vice President of Neurotech, and I build products I’d actually use.
@@ -69,9 +69,13 @@ Three society sites — AI, Business, Neurotech — with shared infrastructure a
 | :--------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------: |
 | <img src="assets/projects/2026-10/surrey-ai-home.webp" width="260" alt="Surrey AI Society" /> | <img src="assets/projects/2026-10/surrey-business.webp" width="260" alt="Surrey Business Society" /> | <img src="assets/projects/2026-10/surrey-neurotech.webp" width="260" alt="Surrey Neurotech Society" /> |
 
-The portfolio has 15 cards grouped into products, websites and experiments. Eleven have video walkthroughs; Memvella and the three society sites use still covers.
+## Project timeline
 
-On devices with a fine hover pointer, video covers play muted previews on mouse hover or keyboard focus on the cover, unless reduced motion is enabled. Opening a cover or project name shows a larger recording or still in a dialog. Recordings loop muted without player controls, and the cover image appears if playback fails. Project links appear where configured. See the [walkthrough guide and capture review](docs/walkthroughs.md).
+The timeline covers software, games, society work and design studies. Choose **Oldest first** to start in 2025, or press `/` to search. Dated entries link to the live project, its source or a recording. Projects without a public destination open a short note.
+
+The play and image buttons open recordings and screenshots. On a desktop, hovering or focusing a play button previews the film unless reduced motion is enabled. See the [walkthrough guide](docs/walkthroughs.md) for the original captures.
+
+To add a project, edit the `project-data` JSON in `index.html` in descending date order. Use `YYYY-MM` when only the month is known. Set a public `visit` or `source` URL, or write a `detail` note. Run `node .github/scripts/render-projects.js` to refresh the static list. The checked-in page works without JavaScript.
 
 ---
 

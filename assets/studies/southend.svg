@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#228dda"/><stop offset=".46" stop-color="#9ddfec"/><stop offset=".77" stop-color="#ffe7ae"/></linearGradient>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#0fb7b9"/><stop offset="1" stop-color="#10569b"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H100V100H0Z"/>
+  <circle cx="79" cy="49" r="13" fill="#fffcd2"/>
+  <path fill="#fff5df" d="M0 30Q6 24 12 28Q20 14 34 28L47 31H0ZM100 12Q87 7 83 17Q75 13 70 21H100Z"/>
+  <path fill="url(#sea)" d="M0 69H100V100H0Z"/>
+  <path fill="#fff3ba" d="M64 72H95L78 74 90 76H68L80 74ZM73 80H88L78 82ZM10 93H40L17 95Z"/>
+  <path fill="#214063" d="M0 64H12L17 57 22 65H58V69H100V72H91V76H89V72H79V77H77V72H65V79H63V72H42V84H38V72H26V84H22V72H13V82H9V72H0Z"/>
+  <g fill="none" stroke="#fff8de">
+    <circle cx="38" cy="40" r="28" stroke-width="4"/>
+    <path stroke-width="2.5" d="M38 12V68M10 40H66M18 20L58 60M18 60L58 20"/>
+  </g>
+  <circle cx="38" cy="40" r="28.5" fill="none" stroke="#e92c36" stroke-width="9.5" stroke-dasharray=".1 22.28" stroke-linecap="round"/>
+  <path stroke="#273052" stroke-width="4" fill="none" d="M23 73L38 39 53 73"/>
+  <circle cx="38" cy="40" r="6" fill="#f03226"/>
+  <circle cx="38" cy="40" r="3" fill="#ffe74b"/>
+  <path fill="#173261" d="M0 89L43 83 66 86 25 89 41 91 0 96Z"/>
+  <path fill="none" stroke="#173261" stroke-width="2.3" d="M73 29Q77 28 80 32Q82 28 86 28"/>
+</svg>
